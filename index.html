@@ -124,7 +124,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">2D Double-Wishbone & Steering Kinematics Workbench</h1>
-            <a href="https://alexanderallenbrown.github.io/ME377_Simulator" target="_blank" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+            <a href="vehicle_dynamics_sim.html" target="_blank" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               Open VDS-10DOF Simulator ↗
             </a>
           </div>
@@ -1764,17 +1764,13 @@ ${formatTableSection('WHEEL_RECESSION_REAR', t.wheelRecessionRear)}
       ctx.fillStyle = '#fda4af';
       ctx.fillText(`RC z=${(sol.rcHeight * 1000).toFixed(1)}mm`, pRC.x + 9, pRC.y + 3);
 
-      // Register draggable nodes (editing at static jounce reference)
-      const pLCI_s = toScreen(yzObj.LCI.y, yzObj.LCI.z);
-      const pLCO_s = toScreen(yzObj.LCO.y, yzObj.LCO.z);
-      const pUCI_s = toScreen(yzObj.UCI.y, yzObj.UCI.z);
-      const pUCO_s = toScreen(yzObj.UCO.y, yzObj.UCO.z);
-
+      // Register draggable nodes directly on the live jounce-articulated linkage
+      // (dragging or editing inversely maps back to static zero-jounce hardpoints)
       canvasHitTargets['front-rear'] = [
-        { key: 'LCI', label: 'LCA Inner', screen: pLCI_s, color: '#f59e0b', toWorld, obj: yzObj.LCI },
-        { key: 'LCO', label: 'LBJ (LCA Outer)', screen: pLCO_s, color: '#f59e0b', toWorld, obj: yzObj.LCO },
-        { key: 'UCI', label: 'UCA Inner', screen: pUCI_s, color: '#38bdf8', toWorld, obj: yzObj.UCI },
-        { key: 'UCO', label: 'UBJ (UCA Outer)', screen: pUCO_s, color: '#38bdf8', toWorld, obj: yzObj.UCO }
+        { key: 'LCI', label: 'LCA Inner', screen: pLCI, color: '#f59e0b', toWorld, obj: yzObj.LCI, liveObj: { y: sol.LCI.y, z: sol.LCI.z } },
+        { key: 'LCO', label: 'LBJ (LCA Outer)', screen: pLCO, color: '#f59e0b', toWorld, obj: yzObj.LCO, liveObj: { y: sol.LCO.y, z: sol.LCO.z } },
+        { key: 'UCI', label: 'UCA Inner', screen: pUCI, color: '#38bdf8', toWorld, obj: yzObj.UCI, liveObj: { y: sol.UCI.y, z: sol.UCI.z } },
+        { key: 'UCO', label: 'UBJ (UCA Outer)', screen: pUCO, color: '#38bdf8', toWorld, obj: yzObj.UCO, liveObj: { y: sol.UCO.y, z: sol.UCO.z } }
       ];
 
       for (const n of canvasHitTargets['front-rear']) {
@@ -2132,6 +2128,8 @@ ${formatTableSection('WHEEL_RECESSION_REAR', t.wheelRecessionRear)}
         ctx.setLineDash([]);
       };
       drawAckermannRay(sol.kpL, sol.armL1);
+      drawAckermannRay(sol.kpR, sol.armR1);
+
       // Draggable Nodes (Left Side Live Steered Hardpoints + Rear A-Arm Spread Pickups)
       // When the handwheel is steered, Steer Arm & Rack Inner move with the live linkage
       // and inversely transform back to static (0 deg) hardpoints when dragged or edited.
@@ -2243,8 +2241,40 @@ ${formatTableSection('WHEEL_RECESSION_REAR', t.wheelRecessionRear)}
           const worldPt = n.toWorld(pos.x, pos.y);
 
           if (canvasType === 'front-rear') {
-            n.obj.y = Math.max(0.08, Math.min(0.85, Math.round(worldPt.y * 1000) / 1000));
-            n.obj.z = Math.max(0.04, Math.min(0.65, Math.round(worldPt.z * 1000) / 1000));
+            // Map ground-referenced preview jounce position back to static (zero-jounce) chassis hardpoint
+            let staticY = worldPt.y;
+            let staticZ = worldPt.z + frPreviewJounce;
+
+            if ((n.key === 'LCO' || n.key === 'UCO') && Math.abs(frPreviewJounce) > 1e-6) {
+              const yzObj = frAxleMode === 'front' ? veh.frontYZ : veh.rearYZ;
+              const innerPt = n.key === 'LCO' ? yzObj.LCI : yzObj.UCI;
+              // Chassis-relative outer ball joint position at preview jounce
+              const outerChY = worldPt.y;
+              const outerChZ = worldPt.z + frPreviewJounce;
+              const linkLen = Math.hypot(outerChY - innerPt.y, outerChZ - innerPt.z);
+
+              if (n.key === 'LCO') {
+                // Static LCO is at z = outerChZ - frPreviewJounce along the same wishbone length
+                const targetStaticZ = Math.max(0.04, Math.min(0.65, outerChZ - frPreviewJounce));
+                const dzArm = targetStaticZ - innerPt.z;
+                const dyArm = Math.sqrt(Math.max(1e-4, linkLen * linkLen - dzArm * dzArm));
+                staticY = innerPt.y + dyArm;
+                staticZ = targetStaticZ;
+              } else {
+                // Static UCO lies at linkLen from UCI and uprightLen from static LCO
+                const uprightLen = Math.hypot(yzObj.UCO.y - yzObj.LCO.y, yzObj.UCO.z - yzObj.LCO.z);
+                const solvedStaticUCO = intersectCircles2D(
+                  { x: yzObj.LCO.y, y: yzObj.LCO.z }, uprightLen,
+                  { x: innerPt.y, y: innerPt.z }, linkLen,
+                  { x: outerChY, y: outerChZ }
+                );
+                staticY = solvedStaticUCO.x;
+                staticZ = solvedStaticUCO.y;
+              }
+            }
+
+            n.obj.y = Math.max(0.08, Math.min(0.85, Math.round(staticY * 1000) / 1000));
+            n.obj.z = Math.max(0.04, Math.min(0.65, Math.round(staticZ * 1000) / 1000));
             syncLinkedViewsFromEdit('front-rear', n.key, n);
           } else if (canvasType === 'side') {
             n.obj.dx = Math.max(-0.55, Math.min(0.55, Math.round(worldPt.dx * 1000) / 1000));

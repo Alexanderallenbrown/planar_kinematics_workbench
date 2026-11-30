@@ -284,15 +284,15 @@
           </div>
 
           <div class="flex items-center gap-3 text-xs">
+            <div class="flex items-center gap-2">
+              <label class="text-slate-400">Preview Jounce (Δz):</label>
+              <input type="range" id="slider-fv-jounce" min="-70" max="70" value="0" step="1" class="w-28" />
+              <span id="val-fv-jounce" class="mono text-sky-300 w-12 text-right">0 mm</span>
+            </div>
             <div class="flex items-center gap-1.5">
               <label class="text-slate-400">Static Camber:</label>
               <input type="number" id="inp-fv-camber0" value="-1.5" step="0.1" class="w-16 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
               <span class="text-slate-400">deg</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="text-slate-400">Preview Jounce:</label>
-              <input type="range" id="slider-fv-jounce" min="-60" max="60" value="0" step="1" class="w-24" />
-              <span id="val-fv-jounce" class="mono text-sky-300 w-12 text-right">0 mm</span>
             </div>
           </div>
         </div>
@@ -380,7 +380,7 @@
               <span class="text-slate-400">mm</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <label class="text-slate-400">Front Brake Bias:</label>
+              <label class="text-slate-400">Brake Bias F:</label>
               <input type="number" id="inp-sv-bbias" value="65" step="1" min="0" max="100" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
               <span class="text-slate-400">%</span>
             </div>
@@ -395,24 +395,30 @@
         <!-- Bottom Live Metrics Strip -->
         <div class="absolute bottom-3 left-3 right-3 z-10 bg-[#0d1424]/92 backdrop-blur-md border border-slate-800 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs mono">
           <div class="metric-tip">
-            Static Pitch Center: <strong id="stat-pc-z" class="text-amber-400">0.0 mm</strong>
+            Static Pitch Center: <strong id="stat-pc-z" class="text-amber-300">0.0 mm</strong>
             <div class="metric-tip-box">
               <div class="font-bold text-amber-300 mb-1">Kinematic Pitch Center Height</div>
-              Found by projecting the side-view upper and lower control arm pivot axes to the <strong>Side-View Instant Center (SVIC)</strong>, then projecting from the tire contact patch through the SVIC to the CG longitudinal plane.
+              Found by extending the side-view upper and lower control arm pivot lines to the <strong>Side-View Instant Center (SVIC)</strong>, then projecting from the tire contact patch through the SVIC to the CG longitudinal plane (X = 0).
             </div>
           </div>
-          <div>Side-View IC (X, Z): <strong id="stat-svic" class="text-sky-300">(0, 0) mm</strong></div>
+          <div class="metric-tip">
+            Side-View IC: <strong id="stat-svic" class="text-sky-300">(0, 0) mm</strong>
+            <div class="metric-tip-box">
+              <div class="font-bold text-sky-300 mb-1">Side-View Instant Center (SVIC)</div>
+              Instantaneous center of rotation of the upright in the longitudinal X-Z plane, governing longitudinal load-transfer reaction forces during braking and acceleration.
+            </div>
+          </div>
           <div class="metric-tip">
             <span id="lbl-anti-type">Anti-Dive</span>: <strong id="stat-anti-pct" class="text-emerald-400">0.0%</strong>
             <div class="metric-tip-box">
-              <div class="font-bold text-emerald-300 mb-1">Anti-Dive / Anti-Squat Geometry</div>
-              Percentage of longitudinal braking or tractive load transfer reacted directly through the control arm links rather than compressing the springs. 100% occurs when the SVIC line passes directly through the CG height.
+              <div class="font-bold text-emerald-300 mb-1">Anti-Dive / Anti-Squat Percentage</div>
+              Percentage of longitudinal braking or drive weight transfer reacted directly through the inclined wishbone links rather than compressing the springs (100% = zero pitch deflection under braking/acceleration).
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right 5 Cols: Real-Time Pitch Center & Anti-Dive/Squat Plots -->
+      <!-- Right 5 Cols: Real-Time Side-View Plots -->
       <div class="lg:col-span-5 bg-[#0b1120] p-3.5 flex flex-col gap-3 overflow-y-auto">
         <div class="bg-[#0d1424] border border-slate-800 rounded-xl p-3 flex-1 min-h-[210px] flex flex-col">
           <div class="flex items-center justify-between mb-1">
@@ -424,8 +430,8 @@
 
         <div class="bg-[#0d1424] border border-slate-800 rounded-xl p-3 flex-1 min-h-[210px] flex flex-col">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-white" id="title-sv-anti-plot">Anti-Dive % vs. Wheel Jounce</span>
-            <span class="mono text-[10px] text-emerald-400">Kinematic Geometry</span>
+            <span id="title-sv-anti-plot" class="text-xs font-bold text-white">Anti-Dive % vs. Wheel Jounce</span>
+            <span class="mono text-[10px] text-emerald-400">Kinematic Reaction</span>
           </div>
           <div class="flex-1 relative"><canvas id="plot-sv-anti" class="w-full h-full"></canvas></div>
         </div>
@@ -433,30 +439,35 @@
     </section>
 
     <!-- ====================================================================== -->
-    <!-- TAB 4: TOP VIEW (X-Y) — RACK-AND-PINION STEERING & BUMP STEER          -->
+    <!-- TAB 4: TOP VIEW (X-Y) — ACKERMANN STEERING & TIE-ROD BUMP STEER        -->
     <!-- ====================================================================== -->
     <section id="tab-top" class="tab-panel hidden w-full h-full grid grid-cols-1 lg:grid-cols-12 gap-0">
-      <!-- Left 7 Cols: Interactive 2D Top-View Steering Linkage Canvas -->
+      <!-- Left 7 Cols: Interactive 2D Top-View Steering & Ackermann Canvas -->
       <div class="lg:col-span-7 relative bg-[#070b14] border-r border-slate-800 flex flex-col">
         <!-- Toolbar -->
         <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 bg-[#0d1424]/92 backdrop-blur-md border border-slate-800 rounded-xl p-2.5">
-          <div class="flex items-center gap-3 text-xs">
-            <div class="flex items-center gap-2">
-              <label class="text-slate-300 font-semibold">Handwheel Steer:</label>
-              <input type="range" id="slider-tv-steer" min="-360" max="360" value="0" step="5" class="w-28" />
-              <span id="val-tv-steer" class="mono text-sky-300 w-12 text-right">0°</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <label class="text-slate-400">C-Factor:</label>
-              <input type="number" id="inp-tv-cfactor" value="44" step="1" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
-              <span class="text-slate-400">mm/rev</span>
-            </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="text-slate-300 font-medium">Handwheel:</label>
+            <input type="range" id="slider-tv-steer" min="-360" max="360" value="0" step="5" class="w-28" />
+            <span id="val-tv-steer" class="mono text-sky-300 w-11 text-right">0°</span>
           </div>
 
-          <div class="flex items-center gap-1.5 text-xs">
-            <label class="text-slate-400">Inner Tie-Rod Z:</label>
-            <input type="number" id="inp-tv-trz" value="185" step="2" class="w-16 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
-            <span class="text-slate-400">mm</span>
+          <div class="flex flex-wrap items-center gap-2.5 text-xs">
+            <div class="flex items-center gap-1">
+              <label class="text-slate-400">C-Factor:</label>
+              <input type="number" id="inp-tv-cfactor" value="44" step="1" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
+              <span class="text-slate-400 text-[11px]">mm/rev</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <label class="text-slate-400">Inner Tie-Rod Z:</label>
+              <input type="number" id="inp-tv-trz" value="185" step="2" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
+              <span class="text-slate-400 text-[11px]">mm</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <label class="text-slate-400">Outer Tie-Rod Z:</label>
+              <input type="number" id="inp-tv-outer-trz" value="175" step="2" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
+              <span class="text-slate-400 text-[11px]">mm</span>
+            </div>
           </div>
         </div>
 
@@ -2236,6 +2247,10 @@
       veh.steeringXY.rackEnd.z = Math.max(0.05, (Number(e.target.value) || 185) / 1000.0);
       refreshAllViews();
     });
+    document.getElementById('inp-tv-outer-trz').addEventListener('input', (e) => {
+      veh.steeringXY.steerArm.z = Math.max(0.05, (Number(e.target.value) || 175) / 1000.0);
+      refreshAllViews();
+    });
 
     // Global Vehicle Dimension Inputs
     const bindDimInput = (id, key) => {
@@ -2346,6 +2361,7 @@
         document.getElementById('inp-sv-bbias').value = Math.round(veh.brakeBias * 100);
         document.getElementById('inp-tv-cfactor').value = veh.steeringXY.cFactorMmPerRev;
         document.getElementById('inp-tv-trz').value = Math.round(veh.steeringXY.rackEnd.z * 1000);
+        document.getElementById('inp-tv-outer-trz').value = Math.round(veh.steeringXY.steerArm.z * 1000);
 
         refreshAllViews();
         showToast(`Loaded ${file.name}`);
@@ -2366,6 +2382,7 @@
       document.getElementById('inp-sv-bbias').value = 65;
       document.getElementById('inp-tv-cfactor').value = 44;
       document.getElementById('inp-tv-trz').value = 185;
+      document.getElementById('inp-tv-outer-trz').value = 175;
       refreshAllViews();
       showToast('Reset geometry to baseline');
     });

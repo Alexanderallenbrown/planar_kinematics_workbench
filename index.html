@@ -124,7 +124,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">2D Double-Wishbone & Steering Kinematics Workbench</h1>
-            <a href="https://alexanderallenbrown.github.io/ME377_Simulator" target="_blank" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+            <a href="vehicle_dynamics_sim.html" target="_blank" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               Open VDS-10DOF Simulator ↗
             </a>
           </div>
@@ -284,7 +284,7 @@
         <div class="panel-card rounded-2xl p-4 space-y-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Export to VDS-10DOF Simulator</h3>
           <p class="text-[11px] text-slate-300 leading-relaxed">
-            Generates all 12 kinematic lookup tables (<span class="mono text-sky-300">[RC_HEIGHT_*]</span>, <span class="mono text-amber-300">[PC_HEIGHT_*]</span>, <span class="mono text-emerald-300">[BUMP_STEER_*]</span>, <span class="mono text-purple-300">[CAMBER_GAIN_*]</span>, <span class="mono text-rose-300">[STEER_FL/FR]</span>) for direct upload into VDS-10DOF.
+            Generates all 20 kinematic lookup tables (<span class="mono text-sky-300">[RC_HEIGHT_*]</span>, <span class="mono text-amber-300">[PC_HEIGHT_*]</span>, <span class="mono text-emerald-300">[BUMP_STEER_*]</span>, <span class="mono text-purple-300">[CAMBER_GAIN_*]</span>, <span class="mono text-rose-300">[STEER_FL/FR]</span>, <span class="mono text-cyan-300">[STEER_CAMBER_*]</span>, <span class="mono text-teal-300">[STEER_JACK_*]</span>, <span class="mono text-indigo-300">[TRACK_SCRUB_*]</span>, and <span class="mono text-orange-300">[WHEEL_RECESSION_*]</span>) for direct upload into VDS-10DOF.
           </p>
           <div class="flex flex-col gap-2">
             <button id="btn-export-vds-txt" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg shadow-emerald-950/40 transition flex items-center justify-center gap-1.5">
@@ -471,6 +471,7 @@
             </div>
           </div>
           <div class="info-tip">
+            <span class="text-slate-400">Anti-Dive/Squat:</span>
             <span id="readout-sv-anti" class="text-emerald-400 font-bold ml-1">34.5 %</span>
             <span class="info-badge">?</span>
             <div class="info-popover">
@@ -961,6 +962,9 @@
       const UCI = { dx: UCI0.x, z: UCI0.y - dz };
       const UCO = { dx: UCO_ch.x, z: UCO_ch.y - dz };
 
+      // Longitudinal wheel-center recession (+ = forward shift in jounce)
+      const wheelRecession = LCO.dx - LCO0.x;
+
       // Dynamic Caster Angle at jounce dz
       const casterRad = Math.atan2(LCO.dx - UCO.dx, Math.max(0.02, UCO.z - LCO.z));
 
@@ -995,7 +999,8 @@
         pcHeight,
         antiPct,
         casterRad,
-        tanThetaSV
+        tanThetaSV,
+        wheelRecession
       };
     }
 
@@ -1203,6 +1208,7 @@
       const jounceGrid = [-0.10, -0.075, -0.05, -0.025, 0.0, 0.025, 0.05, 0.075, 0.10];
       const rollGrid   = [-0.15, -0.10, -0.05, 0.0, 0.05, 0.10, 0.15];
       const hwDegGrid  = [-240, -180, -120, -60, 0, 60, 120, 180, 240];
+      const rwGrid     = [-0.65, -0.50, -0.35, -0.20, -0.10, 0.0, 0.10, 0.20, 0.35, 0.50, 0.65];
 
       const rcFront = jounceGrid.map(dz => [dz, solveFrontViewAtJounce(veh.frontYZ, veh.tf, dz, veh.staticCamberF).rcHeight]);
       const rcRear  = jounceGrid.map(dz => [dz, solveFrontViewAtJounce(veh.rearYZ,  veh.tr, dz, veh.staticCamberR).rcHeight]);
@@ -1228,7 +1234,44 @@
         return [res.hwRad, res.deltaFR];
       });
 
-      return { rcFront, rcRear, pcFront, pcRear, bumpFront, bumpRear, rollFront, rollRear, camberFront, camberRear, steerFL, steerFR };
+      // Coupled 3D Steer-Induced Camber & Kingpin Vertical Jacking vs. Roadwheel Steer Angle
+      const kpFront = computeKingpinMetrics(true);
+      const steerCamberFL = rwGrid.map(delta => [
+        delta,
+        -Math.sin(kpFront.casterRad) * Math.sin(+delta) - Math.sin(kpFront.kpiRad) * (1 - Math.cos(delta))
+      ]);
+      const steerCamberFR = rwGrid.map(delta => [
+        delta,
+        -Math.sin(kpFront.casterRad) * Math.sin(-delta) - Math.sin(kpFront.kpiRad) * (1 - Math.cos(delta))
+      ]);
+
+      const steerJackFL = rwGrid.map(delta => [
+        delta,
+        -kpFront.scrubRadius * Math.sin(kpFront.kpiRad) * Math.sin(+delta) +
+         kpFront.mechTrail   * Math.sin(kpFront.casterRad) * Math.sin(+delta)
+      ]);
+      const steerJackFR = rwGrid.map(delta => [
+        delta,
+        -kpFront.scrubRadius * Math.sin(kpFront.kpiRad) * Math.sin(-delta) +
+         kpFront.mechTrail   * Math.sin(kpFront.casterRad) * Math.sin(-delta)
+      ]);
+
+      // Dynamic Half-Track Lateral Scrub & Longitudinal Wheel-Center Recession vs. Jounce
+      const trackScrubFront = jounceGrid.map(dz => [dz, solveFrontViewAtJounce(veh.frontYZ, veh.tf, dz, veh.staticCamberF).scrubDelta]);
+      const trackScrubRear  = jounceGrid.map(dz => [dz, solveFrontViewAtJounce(veh.rearYZ,  veh.tr, dz, veh.staticCamberR).scrubDelta]);
+
+      const wheelRecessionFront = jounceGrid.map(dz => [dz, solveSideViewAtJounce(veh.frontXZ, true, dz).wheelRecession]);
+      const wheelRecessionRear  = jounceGrid.map(dz => [dz, solveSideViewAtJounce(veh.rearXZ, false, dz).wheelRecession]);
+
+      return {
+        rcFront, rcRear, pcFront, pcRear,
+        bumpFront, bumpRear, rollFront, rollRear,
+        camberFront, camberRear, steerFL, steerFR,
+        steerCamberFL, steerCamberFR,
+        steerJackFL, steerJackFR,
+        trackScrubFront, trackScrubRear,
+        wheelRecessionFront, wheelRecessionRear
+      };
     }
 
     function formatTableSection(name, rows) {
@@ -1332,6 +1375,22 @@ ${formatTableSection('CAMBER_GAIN_REAR', t.camberRear)}
 ${formatTableSection('STEER_FL', t.steerFL)}
 
 ${formatTableSection('STEER_FR', t.steerFR)}
+
+${formatTableSection('STEER_CAMBER_FL', t.steerCamberFL)}
+
+${formatTableSection('STEER_CAMBER_FR', t.steerCamberFR)}
+
+${formatTableSection('STEER_JACK_FL', t.steerJackFL)}
+
+${formatTableSection('STEER_JACK_FR', t.steerJackFR)}
+
+${formatTableSection('TRACK_SCRUB_FRONT', t.trackScrubFront)}
+
+${formatTableSection('TRACK_SCRUB_REAR', t.trackScrubRear)}
+
+${formatTableSection('WHEEL_RECESSION_FRONT', t.wheelRecessionFront)}
+
+${formatTableSection('WHEEL_RECESSION_REAR', t.wheelRecessionRear)}
 `;
     }
 
@@ -2961,7 +3020,15 @@ ${formatTableSection('STEER_FR', t.steerFR)}
         formatTableSection('CAMBER_GAIN_FRONT', t.camberFront),
         formatTableSection('CAMBER_GAIN_REAR', t.camberRear),
         formatTableSection('STEER_FL', t.steerFL),
-        formatTableSection('STEER_FR', t.steerFR)
+        formatTableSection('STEER_FR', t.steerFR),
+        formatTableSection('STEER_CAMBER_FL', t.steerCamberFL),
+        formatTableSection('STEER_CAMBER_FR', t.steerCamberFR),
+        formatTableSection('STEER_JACK_FL', t.steerJackFL),
+        formatTableSection('STEER_JACK_FR', t.steerJackFR),
+        formatTableSection('TRACK_SCRUB_FRONT', t.trackScrubFront),
+        formatTableSection('TRACK_SCRUB_REAR', t.trackScrubRear),
+        formatTableSection('WHEEL_RECESSION_FRONT', t.wheelRecessionFront),
+        formatTableSection('WHEEL_RECESSION_REAR', t.wheelRecessionRear)
       ].join('\n\n');
 
       const ta = document.createElement('textarea');

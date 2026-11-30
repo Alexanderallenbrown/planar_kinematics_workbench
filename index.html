@@ -309,7 +309,7 @@
         </div>
 
         <!-- Live Geometric Readouts -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#0b1120] border border-slate-800 rounded-xl p-2.5 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 bg-[#0b1120] border border-slate-800 rounded-xl p-2.5 text-xs">
           <div class="metric-tip">
             Static RC Height: <strong id="stat-rc-z" class="mono text-rose-400">0.0 mm</strong>
             <div class="metric-tip-box">
@@ -318,7 +318,7 @@
             </div>
           </div>
           <div class="metric-tip">
-            Swing Arm Length: <strong id="stat-ic-len" class="mono text-sky-400">0 mm</strong>
+            Swing Arm: <strong id="stat-ic-len" class="mono text-sky-400">0 mm</strong>
             <div class="metric-tip-box">
               <div class="font-bold text-sky-300 mb-1">Front-View Virtual Swing Arm Length</div>
               Horizontal distance from the tire contact patch to the front-view Instant Center (IC). Shorter swing arms produce steeper camber gain and larger roll-center migration during jounce.
@@ -336,6 +336,20 @@
             <div class="metric-tip-box">
               <div class="font-bold text-emerald-300 mb-1">Kinematic Camber Gain Slope</div>
               Rate of wheel camber change per inch of wheel jounce (<span class="mono text-sky-300">&Delta;&gamma; / &Delta;z</span>). Negative camber gain helps keep the outside tire flat on the road as the chassis rolls in a corner.
+            </div>
+          </div>
+          <div class="metric-tip">
+            KPI / SAI: <strong id="stat-fv-kpi" class="mono text-violet-400">0.00°</strong>
+            <div class="metric-tip-box">
+              <div class="font-bold text-violet-300 mb-1">Kingpin Inclination (KPI / SAI)</div>
+              Inward tilt angle of the steering axis (<span class="mono text-sky-300">LBJ &rarr; UBJ</span>) in the <span class="mono text-sky-300">Y&ndash;Z</span> plane. KPI lifts the front chassis slightly as the wheels steer (self-centering jacking torque) and reduces scrub radius.
+            </div>
+          </div>
+          <div class="metric-tip">
+            Scrub Radius: <strong id="stat-fv-scrub" class="mono text-amber-300">0.0 mm</strong>
+            <div class="metric-tip-box">
+              <div class="font-bold text-amber-300 mb-1">Ground-Plane Scrub Radius</div>
+              Lateral distance at <span class="mono text-sky-300">Z = 0</span> from the kingpin axis intersection to the tire centerline (<span class="mono text-sky-300">Y<sub>cp</sub> &minus; Y<sub>kp,gnd</sub></span>). Positive scrub means the kingpin axis hits inboard of the tire center; creates braking torque feedback and self-centering feel.
             </div>
           </div>
         </div>
@@ -380,7 +394,7 @@
             </div>
             <div class="flex items-center gap-1">
               <label class="text-slate-400">Brake Bias F:</label>
-              <input type="number" id="inp-sv-bbias" value="65" step="1" min="10" max="95" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
+              <input type="number" id="inp-sv-bbias" value="65" step="1" min="20" max="90" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
               <span class="text-slate-400 text-[11px]">%</span>
             </div>
           </div>
@@ -393,19 +407,19 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 bg-[#0b1120] border border-slate-800 rounded-xl p-2.5 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#0b1120] border border-slate-800 rounded-xl p-2.5 text-xs">
           <div class="metric-tip">
-            Static Pitch Center: <strong id="stat-pc-z" class="mono text-amber-400">0.0 mm</strong>
+            Pitch Center: <strong id="stat-pc-z" class="mono text-amber-400">0.0 mm</strong>
             <div class="metric-tip-box">
               <div class="font-bold text-amber-300 mb-1">Kinematic Pitch Center Height (h_pc)</div>
-              Height at the axle plane where the longitudinal braking/traction reaction line through the Side-View Instant Center (SVIC) intersects the vertical axle centerline.
+              Height at the CG longitudinal plane where the braking/traction reaction line through the Side-View Instant Center (SVIC) intersects the vertical CG plane.
             </div>
           </div>
           <div class="metric-tip">
-            SVIC Location: <strong id="stat-svic" class="mono text-sky-400">(0, 0) mm</strong>
+            SVIC: <strong id="stat-svic" class="mono text-sky-400">(0, 0) mm</strong>
             <div class="metric-tip-box">
               <div class="font-bold text-sky-300 mb-1">Side-View Instant Center (SVIC)</div>
-              Intersection of the upper and lower A-arm pivot axes projected onto the <span class="mono text-sky-300">X–Z</span> side plane. Defines the instantaneous swing-arm center in pitch.
+              Intersection of the upper and lower A-arm pivot axes projected onto the <span class="mono text-sky-300">X&ndash;Z</span> side plane. Defines the instantaneous swing-arm center in pitch.
             </div>
           </div>
           <div class="metric-tip">
@@ -415,17 +429,35 @@
               Percentage of longitudinal braking dive or acceleration squat reacted directly through the control-arm links rather than compressing the suspension springs.
             </div>
           </div>
+          <div class="metric-tip">
+            Caster Angle: <strong id="stat-sv-caster" class="mono text-violet-400">0.00°</strong>
+            <div class="metric-tip-box">
+              <div class="font-bold text-violet-300 mb-1">Side-View Caster Angle</div>
+              Rearward tilt angle of the steering axis (<span class="mono text-sky-300">LBJ &rarr; UBJ</span>) in the <span class="mono text-sky-300">X&ndash;Z</span> plane. Positive caster generates negative camber gain on the outside wheel as steering angle increases and creates mechanical trail.
+            </div>
+          </div>
+          <div class="metric-tip">
+            Mech. Trail: <strong id="stat-sv-trail" class="mono text-rose-300">0.0 mm</strong>
+            <div class="metric-tip-box">
+              <div class="font-bold text-rose-300 mb-1">Mechanical Trail</div>
+              Longitudinal distance at <span class="mono text-sky-300">Z = 0</span> from the kingpin ground intersection ahead of the tire contact patch (<span class="mono text-sky-300">X<sub>kp,gnd</sub> &minus; X<sub>cp</sub></span>). Multiplies lateral tire force into self-aligning steering torque.
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="lg:col-span-5 flex flex-col gap-3">
         <div class="canvas-card rounded-2xl p-3 flex-1 flex flex-col">
           <div class="text-xs font-bold text-white mb-1">Pitch Center Height vs. Wheel Jounce <span class="mono text-[10px] text-amber-400">[PC_HEIGHT_*]</span></div>
-          <div class="flex-1 min-h-[215px]"><canvas id="plot-sv-pc" class="w-full h-full block"></canvas></div>
+          <div class="flex-1 min-h-[145px]"><canvas id="plot-sv-pc" class="w-full h-full block"></canvas></div>
         </div>
         <div class="canvas-card rounded-2xl p-3 flex-1 flex flex-col">
           <div class="text-xs font-bold text-white mb-1">Anti-Dive / Anti-Squat (%) vs. Wheel Jounce</div>
-          <div class="flex-1 min-h-[215px]"><canvas id="plot-sv-anti" class="w-full h-full block"></canvas></div>
+          <div class="flex-1 min-h-[145px]"><canvas id="plot-sv-anti" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="canvas-card rounded-2xl p-3 flex-1 flex flex-col">
+          <div class="text-xs font-bold text-white mb-1">Caster Angle vs. Wheel Jounce <span class="mono text-[10px] text-violet-400">[CASTER_GAIN]</span></div>
+          <div class="flex-1 min-h-[145px]"><canvas id="plot-sv-caster" class="w-full h-full block"></canvas></div>
         </div>
       </div>
     </section>
@@ -443,26 +475,28 @@
               <button id="btn-tv-zoom-front" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white" title="Zoom into front steering linkage for fine dragging">Zoom Linkage</button>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs">
             <div class="flex items-center gap-1.5">
               <label class="text-slate-400">Handwheel:</label>
-              <input type="range" id="slider-tv-steer" min="-180" max="180" value="0" step="2" class="w-24 accent-emerald-500 cursor-pointer" />
+              <input type="range" id="slider-tv-steer" min="-180" max="180" value="0" step="2" class="w-20 accent-emerald-500 cursor-pointer" />
               <span id="val-tv-steer" class="mono font-semibold text-emerald-400 w-12">0 deg</span>
             </div>
             <div class="flex items-center gap-1">
               <label class="text-slate-400">C-Factor:</label>
-              <input type="number" id="inp-tv-cfactor" value="44" step="1" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
-              <span class="text-slate-400 text-[11px]">mm/rev</span>
+              <input type="number" id="inp-tv-cfactor" value="44" step="1" class="w-12 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
+              <span class="text-slate-400 text-[10px]">mm/rev</span>
             </div>
             <div class="flex items-center gap-1">
-              <label class="text-slate-400">Inner Tie-Rod Z:</label>
-              <input type="number" id="inp-tv-trz" value="179" step="2" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
-              <span class="text-slate-400 text-[11px]">mm</span>
+              <label class="text-slate-400">Tie Z In/Out:</label>
+              <input type="number" id="inp-tv-trz" value="179" step="2" class="w-12 bg-[#070b14] border border-slate-700 rounded px-1 py-0.5 mono text-xs text-white" title="Inner Tie-Rod Z (mm)" />
+              <input type="number" id="inp-tv-outer-trz" value="175" step="2" class="w-12 bg-[#070b14] border border-slate-700 rounded px-1 py-0.5 mono text-xs text-white" title="Outer Tie-Rod Z (mm)" />
+              <span class="text-slate-400 text-[10px]">mm</span>
             </div>
-            <div class="flex items-center gap-1">
-              <label class="text-slate-400">Outer Tie-Rod Z:</label>
-              <input type="number" id="inp-tv-outer-trz" value="175" step="2" class="w-14 bg-[#070b14] border border-slate-700 rounded px-1.5 py-0.5 mono text-xs text-white" />
-              <span class="text-slate-400 text-[11px]">mm</span>
+            <div class="flex items-center gap-1" title="Fore/Aft half-spread of Front LCA & UCA chassis pickups for CAD packaging">
+              <label class="text-slate-400">A-Arm Spread L/U:</label>
+              <input type="number" id="inp-tv-spread-l" value="120" step="5" min="30" max="260" class="w-12 bg-[#070b14] border border-slate-700 rounded px-1 py-0.5 mono text-xs text-amber-300" title="Front LCA Fore/Aft Half-Spread (mm)" />
+              <input type="number" id="inp-tv-spread-u" value="100" step="5" min="30" max="260" class="w-12 bg-[#070b14] border border-slate-700 rounded px-1 py-0.5 mono text-xs text-sky-300" title="Front UCA Fore/Aft Half-Spread (mm)" />
+              <span class="text-slate-400 text-[10px]">mm</span>
             </div>
           </div>
         </div>
@@ -585,13 +619,17 @@
           LCI: { dx: -0.180, z: 0.135 },
           LCO: { dx:  0.005, z: 0.125 },
           UCI: { dx: -0.160, z: 0.270 },
-          UCO: { dx: -0.015, z: 0.335 }
+          UCO: { dx: -0.015, z: 0.335 },
+          spreadL: 0.120, // Fore/aft half-spread of LCA chassis pickups [m]
+          spreadU: 0.100  // Fore/aft half-spread of UCA chassis pickups [m]
         },
         rearXZ: {
           LCI: { dx:  0.220, z: 0.145 },
           LCO: { dx:  0.000, z: 0.135 },
           UCI: { dx:  0.200, z: 0.275 },
-          UCO: { dx:  0.015, z: 0.330 }
+          UCO: { dx:  0.015, z: 0.330 },
+          spreadL: 0.120,
+          spreadU: 0.100
         },
 
         // Top-view X-Y steering linkage (dx forward from front axle, y left from centerline)
@@ -617,6 +655,39 @@
     // ========================================================================
     // 2. PLANAR 2D LINKAGE & INSTANT CENTER KINEMATIC SOLVERS
     // ========================================================================
+    // Compute 3D Kingpin Axis metrics (KPI, Scrub Radius, Caster, Mechanical Trail)
+    // and keep Top-View steeringXY.kingpin coupled to the 3D LBJ->UBJ line at tie-rod Z
+    function computeKingpinMetrics(isFront = true) {
+      const yz = isFront ? veh.frontYZ : veh.rearYZ;
+      const xz = isFront ? veh.frontXZ : veh.rearXZ;
+      const track = isFront ? veh.tf : veh.tr;
+
+      const dz = Math.max(0.02, yz.UCO.z - yz.LCO.z);
+      const dy = yz.LCO.y - yz.UCO.y; // positive = UBJ inboard of LBJ -> positive KPI
+      const dx = xz.LCO.dx - xz.UCO.dx; // positive = UBJ rearward of LBJ -> positive Caster
+
+      const kpiRad = Math.atan2(dy, dz);
+      const casterRad = Math.atan2(dx, dz);
+
+      // Ground plane (Z = 0) intersection of the LBJ -> UBJ line
+      const tGround = -yz.LCO.z / dz;
+      const yGround = yz.LCO.y + tGround * (yz.UCO.y - yz.LCO.y);
+      const dxGround = xz.LCO.dx + tGround * (xz.UCO.dx - xz.LCO.dx);
+
+      const scrubRadius = (track * 0.5) - yGround; // positive = kingpin hits inboard of tire center
+      const mechTrail = dxGround - 0.0;            // positive = kingpin hits ahead of tire center
+
+      // Sync Front Top-View kingpin piercing point at outer tie-rod height Z
+      if (isFront && veh.steeringXY) {
+        const zTie = veh.steeringXY.steerArm.z;
+        const tTie = (zTie - yz.LCO.z) / dz;
+        veh.steeringXY.kingpin.dx = xz.LCO.dx + tTie * (xz.UCO.dx - xz.LCO.dx);
+        veh.steeringXY.kingpin.y  = yz.LCO.y  + tTie * (yz.UCO.y  - yz.LCO.y);
+      }
+
+      return { kpiRad, casterRad, scrubRadius, mechTrail, yGround, dxGround };
+    }
+
     function intersectLines2D(p1, p2, p3, p4) {
       const x1 = p1.x, y1 = p1.y;
       const x2 = p2.x, y2 = p2.y;
@@ -763,7 +834,10 @@
         ? (h_pc / Math.max(0.05, veh.h_cg)) * veh.brakeBiasF * 100
         : (h_pc / Math.max(0.05, veh.h_cg)) * 100;
 
-      return { LCI, LCO, UCI, UCO, SVIC, PC, contactPatch, h_pc, antiPct, wheelbase: veh.a + veh.b };
+      // Instantaneous caster angle from articulated upright (LBJ -> UBJ) in X-Z plane
+      const casterDeg = (Math.atan2(LCO.x - UCO.x, Math.max(0.02, UCO.y - LCO.y)) * 180) / Math.PI;
+
+      return { LCI, LCO, UCI, UCO, SVIC, PC, contactPatch, h_pc, antiPct, casterDeg, wheelbase: veh.a + veh.b };
     }
 
     // Wrap angle difference cleanly into [-PI, +PI] to avoid +/-360 deg atan2 branch jumps
@@ -1115,6 +1189,21 @@
       ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(pLCO.x, pLCO.y); ctx.lineTo(pUCO.x, pUCO.y); ctx.stroke();
 
+      // Kingpin Axis Extension to Ground Plane (Z = 0) to visualize Scrub Radius
+      const kpMetrics = computeKingpinMetrics(frontAxleMode === 'front');
+      const dzKp = Math.max(0.02, sol.UCO.y - sol.LCO.y);
+      const tKpGnd = -sol.LCO.y / dzKp;
+      const yKpGnd = sol.LCO.x + tKpGnd * (sol.UCO.x - sol.LCO.x);
+      const pKpGnd = toScreen(yKpGnd, 0);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pUCO.x, pUCO.y); ctx.lineTo(pKpGnd.x, pKpGnd.y); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath(); ctx.arc(pKpGnd.x, pKpGnd.y, 3.5, 0, Math.PI * 2); ctx.fill();
+
       // IC & RC Markers
       ctx.fillStyle = '#c084fc';
       ctx.beginPath(); ctx.arc(pIC.x, pIC.y, 4.5, 0, Math.PI * 2); ctx.fill();
@@ -1152,6 +1241,8 @@
       document.getElementById('stat-ic-len').textContent = `${Math.round(staticSol.swingArmLen * 1000)} mm`;
       document.getElementById('stat-camber0').textContent = `${axleObj.camber0Deg.toFixed(2)}°`;
       document.getElementById('stat-camber-gain').textContent = `${gainDegPerIn.toFixed(2)} °/in`;
+      document.getElementById('stat-fv-kpi').textContent = `${(kpMetrics.kpiRad * 180 / Math.PI).toFixed(2)}°`;
+      document.getElementById('stat-fv-scrub').textContent = `${(kpMetrics.scrubRadius * 1000).toFixed(1)} mm`;
     }
 
     // --- 4B. SIDE VIEW CANVAS ---
@@ -1216,6 +1307,18 @@
       ctx.strokeStyle = '#38bdf8';
       ctx.beginPath(); ctx.moveTo(pUCI.x, pUCI.y); ctx.lineTo(pUCO.x, pUCO.y); ctx.stroke();
 
+      // Side-View Kingpin / Caster Axis Extension to Ground Plane (Z = 0)
+      const kpSideMetrics = computeKingpinMetrics(isFront);
+      const pCasterGnd = toScreen(kpSideMetrics.dxGround, 0);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pUCO.x, pUCO.y); ctx.lineTo(pCasterGnd.x, pCasterGnd.y); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath(); ctx.arc(pCasterGnd.x, pCasterGnd.y, 3.5, 0, Math.PI * 2); ctx.fill();
+
       // SVIC & PC Nodes
       ctx.fillStyle = '#c084fc';
       ctx.beginPath(); ctx.arc(pSVIC.x, pSVIC.y, 4.5, 0, Math.PI * 2); ctx.fill();
@@ -1247,10 +1350,13 @@
       document.getElementById('stat-svic').textContent = `(${Math.round(sol.SVIC.x * 1000)}, ${Math.round(sol.SVIC.y * 1000)}) mm`;
       document.getElementById('lbl-anti-type').textContent = isFront ? 'Anti-Dive %' : 'Anti-Squat %';
       document.getElementById('stat-anti-pct').textContent = `${sol.antiPct.toFixed(1)} %`;
+      document.getElementById('stat-sv-caster').textContent = `${(kpSideMetrics.casterRad * 180 / Math.PI).toFixed(2)}°`;
+      document.getElementById('stat-sv-trail').textContent = `${(kpSideMetrics.mechTrail * 1000).toFixed(1)} mm`;
     }
 
     // --- 4C. TOP VIEW CANVAS (STEERING & ACKERMANN) ---
     function renderTopViewCanvas() {
+      computeKingpinMetrics(true);
       const canvas = document.getElementById('canvas-top');
       if (!canvas) return;
       const { ctx, w, h } = setupCanvasDPI(canvas);
@@ -1335,6 +1441,53 @@
       ctx.beginPath(); ctx.moveTo(pKpL.x, pKpL.y); ctx.lineTo(pArmL.x, pArmL.y); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(pKpR.x, pKpR.y); ctx.lineTo(pArmR.x, pArmR.y); ctx.stroke();
 
+      // Upper & Lower A-Arm Top-View Triangulation (Left Front Corner)
+      const fYZ = veh.frontYZ;
+      const fXZ = veh.frontXZ;
+      const spL = fXZ.spreadL ?? 0.12;
+      const spU = fXZ.spreadU ?? 0.10;
+      const pLCI_F = toScreen(fXZ.LCI.dx + spL, fYZ.LCI.y);
+      const pLCI_R = toScreen(fXZ.LCI.dx - spL, fYZ.LCI.y);
+      const pLBJ_top = toScreen(fXZ.LCO.dx, fYZ.LCO.y);
+
+      const pUCI_F = toScreen(fXZ.UCI.dx + spU, fYZ.UCI.y);
+      const pUCI_R = toScreen(fXZ.UCI.dx - spU, fYZ.UCI.y);
+      const pUBJ_top = toScreen(fXZ.UCO.dx, fYZ.UCO.y);
+
+      // Draw LCA Triangle (Amber)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pLCI_F.x, pLCI_F.y);
+      ctx.lineTo(pLBJ_top.x, pLBJ_top.y);
+      ctx.lineTo(pLCI_R.x, pLCI_R.y);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Draw UCA Triangle (Sky Blue)
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(pUCI_F.x, pUCI_F.y);
+      ctx.lineTo(pUBJ_top.x, pUBJ_top.y);
+      ctx.lineTo(pUCI_R.x, pUCI_R.y);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Fore/Aft Chassis Pickup Dots
+      [
+        { pt: pLCI_F, col: '#f59e0b' },
+        { pt: pLCI_R, col: '#f59e0b' },
+        { pt: pUCI_F, col: '#38bdf8' },
+        { pt: pUCI_R, col: '#38bdf8' }
+      ].forEach(({ pt, col }) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
       // Draggable/Clickable Nodes on Left Side (mirrors to Right Side)
       const pRackStatic = toScreen(st.rackEnd.dx, st.rackEnd.y);
       const pArmStatic  = toScreen(st.steerArm.dx, st.steerArm.y);
@@ -1343,7 +1496,7 @@
       canvasHandles.top = [
         { id: 'rackEnd',  label: 'Rack Inner', obj: st.rackEnd,  screen: pRackStatic, color: '#10b981' },
         { id: 'steerArm', label: 'Steer Arm',  obj: st.steerArm, screen: pArmStatic,  color: '#38bdf8' },
-        { id: 'kingpin',  label: 'Kingpin',    obj: st.kingpin,  screen: pKpStatic,   color: '#f59e0b' }
+        { id: 'kingpin',  label: 'Kingpin (3D)', obj: st.kingpin, screen: pKpStatic,  color: '#f59e0b', coupled: true }
       ];
       canvasHandles.top._fromScreen = fromScreen;
 
@@ -1359,12 +1512,37 @@
       // Live stats
       const bsPlus = solveBumpSteerAtJounce(0.0254);
       const bsMinus = solveBumpSteerAtJounce(-0.0254);
-      const bsDegPerIn = ((bsPlus - bsMinus) * 180 / Math.PI) / 2.0;
+      const bsSlopeDegPerIn = ((bsPlus - bsMinus) * 180 / Math.PI) / 2.0;
 
       document.getElementById('stat-tv-angles').textContent =
         `${(sol.deltaFL * 180 / Math.PI).toFixed(1)}° / ${(sol.deltaFR * 180 / Math.PI).toFixed(1)}°`;
-      document.getElementById('stat-tv-ack').textContent = `${sol.ackermannPct.toFixed(0)}% dyn (${sol.staticAckermannPct.toFixed(0)}% geom)`;
-      document.getElementById('stat-tv-bump').textContent = `${bsDegPerIn.toFixed(2)} °/in`;
+      document.getElementById('stat-tv-ack').textContent =
+        `${Math.round(sol.ackermannPct)}% dyn (${Math.round(sol.staticAckermannPct)}% geom)`;
+      document.getElementById('stat-tv-bump').textContent = `${bsSlopeDegPerIn.toFixed(2)} °/in`;
+    }
+
+    // Sync Z heights between Front/Rear view and Side view when editing shared ball joints,
+    // and keep Top-View kingpin coupled to the 3D LBJ->UBJ axis
+    function syncLinkedViewsFromEdit(canvasKey, id) {
+      if (canvasKey === 'front') {
+        const yz = frontAxleMode === 'front' ? veh.frontYZ : veh.rearYZ;
+        const xz = frontAxleMode === 'front' ? veh.frontXZ : veh.rearXZ;
+        if (xz[id]) xz[id].z = yz[id].z;
+      } else if (canvasKey === 'side') {
+        const yz = sideAxleMode === 'front' ? veh.frontYZ : veh.rearYZ;
+        const xz = sideAxleMode === 'front' ? veh.frontXZ : veh.rearXZ;
+        if (yz[id]) yz[id].z = xz[id].z;
+      } else if (canvasKey === 'top' && id === 'kingpin') {
+        // Translate front LBJ & UBJ together so the 3D kingpin axis passes through the edited Top-View kingpin point
+        const oldKp = computeKingpinMetrics(true);
+        const shiftDx = veh.steeringXY.kingpin.dx - (veh.frontXZ.LCO.dx + ((veh.steeringXY.steerArm.z - veh.frontYZ.LCO.z) / Math.max(0.02, veh.frontYZ.UCO.z - veh.frontYZ.LCO.z)) * (veh.frontXZ.UCO.dx - veh.frontXZ.LCO.dx));
+        const shiftY  = veh.steeringXY.kingpin.y  - (veh.frontYZ.LCO.y  + ((veh.steeringXY.steerArm.z - veh.frontYZ.LCO.z) / Math.max(0.02, veh.frontYZ.UCO.z - veh.frontYZ.LCO.z)) * (veh.frontYZ.UCO.y  - veh.frontYZ.LCO.y));
+        veh.frontXZ.LCO.dx += shiftDx;
+        veh.frontXZ.UCO.dx += shiftDx;
+        veh.frontYZ.LCO.y  += shiftY;
+        veh.frontYZ.UCO.y  += shiftY;
+      }
+      computeKingpinMetrics(true);
     }
 
     // ========================================================================
@@ -1484,14 +1662,16 @@
       // 2. Side View Tab Plots
       const isFront = sideAxleMode === 'front';
       const xzObj = isFront ? veh.frontXZ : veh.rearXZ;
-      const pcPts = [], antiPts = [];
+      const pcPts = [], antiPts = [], casterPts = [];
       for (let j = -80; j <= 80; j += 10) {
         const sv = solveSideViewAtJounce(xzObj, isFront, j / 1000);
         pcPts.push([j, sv.h_pc * 1000]);
         antiPts.push([j, sv.antiPct]);
+        casterPts.push([j, sv.casterDeg]);
       }
       drawLinePlot('plot-sv-pc', [{ data: pcPts, color: '#fb923c' }], 'Wheel Jounce (mm)', 'Pitch Center (mm)');
       drawLinePlot('plot-sv-anti', [{ data: antiPts, color: '#34d399' }], 'Wheel Jounce (mm)', isFront ? 'Anti-Dive (%)' : 'Anti-Squat (%)');
+      drawLinePlot('plot-sv-caster', [{ data: casterPts, color: '#a78bfa' }], 'Wheel Jounce (mm)', 'Caster (deg)');
 
       // 3. Top View Tab Plots
       const flPts = [], frPts = [], bsPts = [];
@@ -1939,8 +2119,8 @@
         // Left side (+1) compresses when rolling right (+rollRad); Right side (-1) rebounds
         const localDz = jounceM + c.side * (c.track * 0.5) * Math.sin(rollRad);
         const fvSol = solveFrontViewAtJounce(c.yz, c.track, localDz);
-        const spreadL = 0.12;
-        const spreadU = 0.10;
+        const spreadL = c.xz.spreadL ?? 0.12;
+        const spreadU = c.xz.spreadU ?? 0.10;
 
         // Inner chassis-mounted A-arm pivots transform directly with the sprung chassis
         const pLCI_F = chassisToWorld(c.xAxle + c.xz.LCI.dx + spreadL, c.side * c.yz.LCI.y, c.yz.LCI.z);
@@ -1960,13 +2140,20 @@
         addTubeSegment(assemblyGroup3D, pLCO, pUCO, 0.014, 0xf8fafc);
 
         // Wheel & Tire Assembly planted on ground plane (Z = Re)
+        // Includes kinematic camber gain + Caster/KPI steering camber coupling
+        const kpC = computeKingpinMetrics(c.xAxle > 0);
+        const steerCamberGain = c.xAxle > 0
+          ? -Math.sin(kpC.casterRad) * Math.sin(c.side * c.steer) - Math.sin(kpC.kpiRad) * (1 - Math.cos(c.steer))
+          : 0;
+        const totalWheelCamber = fvSol.totalCamberRad + steerCamberGain;
+
         const wheelGroup = new THREE.Group();
         wheelGroup.position.copy(iso3D(c.xAxle, c.side * (c.track * 0.5), veh.Re));
         wheelGroup.rotation.order = 'YXZ';
         wheelGroup.rotation.y = c.steer;
         // Negative camber tilts top of tire inward toward centerline:
         // Left (+side): +rotation.x tilts +Y toward -Z (inward); Right (-side): -rotation.x tilts +Y toward +Z (inward)
-        wheelGroup.rotation.x = -c.side * fvSol.totalCamberRad;
+        wheelGroup.rotation.x = -c.side * totalWheelCamber;
 
         const tireGeo = new THREE.CylinderGeometry(veh.Re, veh.Re, 0.18, 24);
         tireGeo.rotateX(Math.PI / 2);
@@ -2016,6 +2203,7 @@
     }
 
     function refreshAllViews() {
+      computeKingpinMetrics(true);
       generateAllVDSTables();
       if (activeTab === 'overview') {
         sync3DRendererSize();
@@ -2151,6 +2339,16 @@
       veh.steeringXY.steerArm.z = (Number(e.target.value) || 175) / 1000.0;
       refreshAllViews();
     });
+    document.getElementById('inp-tv-spread-l').addEventListener('input', (e) => {
+      const val = Math.max(20, Math.min(300, Number(e.target.value) || 120)) / 1000.0;
+      veh.frontXZ.spreadL = val;
+      refreshAllViews();
+    });
+    document.getElementById('inp-tv-spread-u').addEventListener('input', (e) => {
+      const val = Math.max(20, Math.min(300, Number(e.target.value) || 100)) / 1000.0;
+      veh.frontXZ.spreadU = val;
+      refreshAllViews();
+    });
 
     // 3D Viewer Sliders & Camera Reset
     document.getElementById('slider-3d-jounce').addEventListener('input', (e) => {
@@ -2175,54 +2373,49 @@
       rebuild3DAssembly();
       showToast('Reset heave, roll, and steering pose to 0');
     });
-    document.getElementById('btn-3d-reset-cam').addEventListener('click', () => {
-      reset3DCamera();
-      sync3DRendererSize();
-      showToast('Centered 3D camera on CG');
-    });
-
-    // Top View Full Car vs. Zoom Linkage Toggle
-    document.getElementById('btn-tv-zoom-full').addEventListener('click', () => {
-      topViewZoomMode = 'full';
-      document.getElementById('btn-tv-zoom-full').className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-600 text-white';
-      document.getElementById('btn-tv-zoom-front').className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white';
-      renderTopViewCanvas();
-    });
-    document.getElementById('btn-tv-zoom-front').addEventListener('click', () => {
-      topViewZoomMode = 'front';
-      document.getElementById('btn-tv-zoom-front').className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-600 text-white';
-      document.getElementById('btn-tv-zoom-full').className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white';
-      renderTopViewCanvas();
-    });
-
-    // Copy & Download Tables
-    document.getElementById('btn-copy-tables').addEventListener('click', () => {
-      const box = document.getElementById('export-tables-box');
-      box.select();
-      document.execCommand('copy');
-      showToast('Copied all 12 VDS-10DOF lookup tables to clipboard!');
-    });
-    document.getElementById('btn-download-tables').addEventListener('click', () => {
-      const txt = generateAllVDSTables();
-      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'kinematics_tables.txt';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+    // Build full 3D CAD Hardpoints Table (ISO coordinates in mm relative to CG origin)
+    function buildCADHardpoints3D() {
+      const buildCorner = (xAxle, side, yz, xz, isFront) => {
+        const spL = xz.spreadL ?? 0.12;
+        const spU = xz.spreadU ?? 0.10;
+        const mm = (v) => Math.round(v * 10000) / 10;
+        const pt = (x, y, z) => ({ X_mm: mm(x), Y_mm: mm(y), Z_mm: mm(z) });
+        const out = {
+          LCA_F: pt(xAxle + xz.LCI.dx + spL, side * yz.LCI.y, yz.LCI.z),
+          LCA_R: pt(xAxle + xz.LCI.dx - spL, side * yz.LCI.y, yz.LCI.z),
+          LBJ:   pt(xAxle + xz.LCO.dx,       side * yz.LCO.y, yz.LCO.z),
+          UCA_F: pt(xAxle + xz.UCI.dx + spU, side * yz.UCI.y, yz.UCI.z),
+          UCA_R: pt(xAxle + xz.UCI.dx - spU, side * yz.UCI.y, yz.UCI.z),
+          UBJ:   pt(xAxle + xz.UCO.dx,       side * yz.UCO.y, yz.UCO.z)
+        };
+        if (isFront) {
+          out.TIE_IN  = pt(xAxle + veh.steeringXY.rackEnd.dx,  side * veh.steeringXY.rackEnd.y,  veh.steeringXY.rackEnd.z);
+          out.TIE_OUT = pt(xAxle + veh.steeringXY.steerArm.dx, side * veh.steeringXY.steerArm.y, veh.steeringXY.steerArm.z);
+        }
+        return out;
+      };
+      return {
+        FL: buildCorner( veh.a,  1, veh.frontYZ, veh.frontXZ, true),
+        FR: buildCorner( veh.a, -1, veh.frontYZ, veh.frontXZ, true),
+        RL: buildCorner(-veh.b,  1, veh.rearYZ,  veh.rearXZ,  false),
+        RR: buildCorner(-veh.b, -1, veh.rearYZ,  veh.rearXZ,  false)
+      };
+    }
 
     // Save / Load 3D Hardpoint JSON Config
     document.getElementById('btn-save-json').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(veh, null, 2)], { type: 'application/json' });
+      const exportPayload = {
+        ...veh,
+        hardpoints3D_ISO_mm: buildCADHardpoints3D()
+      };
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'suspension_hardpoints_3d.json';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Saved suspension_hardpoints_3d.json');
+      showToast('Saved suspension_hardpoints_3d.json (with 3D CAD coordinates)');
     });
 
     document.getElementById('input-load-json').addEventListener('change', async (e) => {
@@ -2230,6 +2423,7 @@
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
+        delete parsed.hardpoints3D_ISO_mm;
         veh = { ...createDefaultVehicleGeometry(), ...parsed };
         document.getElementById('inp-a').value = Math.round(veh.a * 1000);
         document.getElementById('inp-b').value = Math.round(veh.b * 1000);
@@ -2242,6 +2436,8 @@
         document.getElementById('inp-tv-cfactor').value = veh.steeringXY.cFactorMmPerRev;
         document.getElementById('inp-tv-trz').value = Math.round(veh.steeringXY.rackEnd.z * 1000);
         document.getElementById('inp-tv-outer-trz').value = Math.round(veh.steeringXY.steerArm.z * 1000);
+        document.getElementById('inp-tv-spread-l').value = Math.round((veh.frontXZ.spreadL ?? 0.12) * 1000);
+        document.getElementById('inp-tv-spread-u').value = Math.round((veh.frontXZ.spreadU ?? 0.10) * 1000);
         reset3DCamera();
         refreshAllViews();
         showToast(`Loaded configuration: ${file.name}`);
@@ -2263,6 +2459,8 @@
       document.getElementById('inp-tv-cfactor').value = 44;
       document.getElementById('inp-tv-trz').value = 179;
       document.getElementById('inp-tv-outer-trz').value = 175;
+      document.getElementById('inp-tv-spread-l').value = 120;
+      document.getElementById('inp-tv-spread-u').value = 100;
       reset3DCamera();
       refreshAllViews();
       showToast('Reset geometry to baseline');

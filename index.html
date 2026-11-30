@@ -2073,12 +2073,12 @@ ${formatTableSection('STEER_FR', t.steerFR)}
         ctx.setLineDash([]);
       };
       drawAckermannRay(sol.kpL, sol.armL1);
-      drawAckermannRay(sol.kpR, sol.armR1);
-
-      // Draggable Nodes (Left Side Static Hardpoints + Rear A-Arm Spread Pickups)
-      const pKpL_s   = toScreen(st.kingpin.dx, st.kingpin.y);
-      const pArmL_s  = toScreen(st.steerArm.dx, st.steerArm.y);
-      const pRackL_s = toScreen(st.rackEnd.dx, st.rackEnd.y);
+      // Draggable Nodes (Left Side Live Steered Hardpoints + Rear A-Arm Spread Pickups)
+      // When the handwheel is steered, Steer Arm & Rack Inner move with the live linkage
+      // and inversely transform back to static (0 deg) hardpoints when dragged or edited.
+      const pKpL_s   = toScreen(sol.kpL.x, sol.kpL.y);
+      const pArmL_s  = toScreen(sol.armL1.x, sol.armL1.y);
+      const pRackL_s = toScreen(sol.rackL.x, sol.rackL.y);
 
       const spRL = veh.rearXZ.spreadL ?? 0.12;
       const spRU = veh.rearXZ.spreadU ?? 0.10;
@@ -2093,9 +2093,9 @@ ${formatTableSection('STEER_FR', t.steerFR)}
       const pRearUcaAft_s = toScreen(rearUcaAftObj.dx, rearUcaAftObj.y);
 
       const topTargets = [
-        { key: 'kingpin', label: 'Kingpin (3D)', screen: pKpL_s, color: '#f59e0b', toWorld, obj: st.kingpin, labelOffset: { align: 'left', dx: 10, dy: -8 } },
-        { key: 'steerArm', label: 'Steer Arm', screen: pArmL_s, color: '#38bdf8', toWorld, obj: st.steerArm, labelOffset: { align: 'right', dx: -10, dy: -3 } },
-        { key: 'rackEnd', label: 'Rack Inner', screen: pRackL_s, color: '#10b981', toWorld, obj: st.rackEnd, labelOffset: { align: 'left', dx: 10, dy: 4 } }
+        { key: 'kingpin', label: 'Kingpin (3D)', screen: pKpL_s, color: '#f59e0b', toWorld, obj: st.kingpin, liveObj: { dx: sol.kpL.x, y: sol.kpL.y }, labelOffset: { align: 'left', dx: 10, dy: -8 } },
+        { key: 'steerArm', label: 'Steer Arm', screen: pArmL_s, color: '#38bdf8', toWorld, obj: st.steerArm, liveObj: { dx: sol.armL1.x, y: sol.armL1.y }, labelOffset: { align: 'right', dx: -10, dy: -3 } },
+        { key: 'rackEnd', label: 'Rack Inner', screen: pRackL_s, color: '#10b981', toWorld, obj: st.rackEnd, liveObj: { dx: sol.rackL.x, y: sol.rackL.y }, labelOffset: { align: 'left', dx: 10, dy: 4 } }
       ];
 
       if (!tvZoomFront) {
@@ -2196,6 +2196,23 @@ ${formatTableSection('STEER_FR', t.steerFR)}
               const L = veh.a + veh.b;
               n.obj.dx = Math.max(-L - 0.55, Math.min(-L + 0.55, Math.round(worldPt.dx * 1000) / 1000));
               n.obj.y  = Math.max(0.08, Math.min(0.75, Math.round(worldPt.y * 1000) / 1000));
+            } else if (n.key === 'rackEnd') {
+              const rackTravel = (tvHandwheelDeg / 360.0) * veh.steeringXY.cFactor;
+              n.obj.dx = Math.max(-0.35, Math.min(0.35, Math.round(worldPt.dx * 1000) / 1000));
+              n.obj.y  = Math.max(0.06, Math.min(0.75, Math.round((worldPt.y - rackTravel) * 1000) / 1000));
+            } else if (n.key === 'steerArm') {
+              // Inversely un-rotate dragged steered outer tie-rod pickup back into static (0 deg) upright frame
+              const solCur = solveSteeringAtHandwheel(tvHandwheelDeg);
+              const kpX = veh.steeringXY.kingpin.dx;
+              const kpY = veh.steeringXY.kingpin.y;
+              const relX = worldPt.dx - kpX;
+              const relY = worldPt.y - kpY;
+              const cosD = Math.cos(-solCur.deltaFL);
+              const sinD = Math.sin(-solCur.deltaFL);
+              const staticDx = kpX + relX * cosD - relY * sinD;
+              const staticY  = kpY + relX * sinD + relY * cosD;
+              n.obj.dx = Math.max(-0.35, Math.min(0.35, Math.round(staticDx * 1000) / 1000));
+              n.obj.y  = Math.max(0.06, Math.min(0.75, Math.round(staticY * 1000) / 1000));
             } else {
               n.obj.dx = Math.max(-0.35, Math.min(0.35, Math.round(worldPt.dx * 1000) / 1000));
               n.obj.y  = Math.max(0.06, Math.min(0.75, Math.round(worldPt.y * 1000) / 1000));
